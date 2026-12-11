@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "pulseledger": {
+      "transport": "streamable-http",
+      "url": "https://pulseledger.io/mcp"
+    }
+  }
+}

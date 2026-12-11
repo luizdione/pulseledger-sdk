@@ -1,0 +1,48 @@
+{
+  "name": "PulseLedger Daily Pre-Market Regime Monitor",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "cronExpression", "expression": "15 12 * * 1-5" }]
+        }
+      },
+      "id": "cron-premarket",
+      "name": "Pre-Market Schedule (12:15 UTC)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://pulseledger.io/api/v1/bot-feed?market=US",
+        "options": {}
+      },
+      "id": "fetch-us",
+      "name": "Fetch US Regime",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 220]
+    },
+    {
+      "parameters": {
+        "url": "https://pulseledger.io/api/v1/cross-border",
+        "options": {}
+      },
+      "id": "fetch-crossborder",
+      "name": "Fetch USxBR Spread",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 380]
+    }
+  ],
+  "connections": {
+    "Pre-Market Schedule (12:15 UTC)": {
+      "main": [[
+        { "node": "Fetch US Regime", "type": "main", "index": 0 },
+        { "node": "Fetch USxBR Spread", "type": "main", "index": 0 }
+      ]]
+    }
+  },
+  "settings": { "executionOrder": "v1" }
+}
