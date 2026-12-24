@@ -120,17 +120,6 @@ O **PulseLedger** publica diariamente antes da abertura da B3 e da NYSE (09:00 B
 
 ---
 
-## Support Open Public-Domain Telemetry (Optional Sponsorship)
-
-The 5-market public dashboard, SHA-256 verification chain, and these MIT client connectors are free. If PulseLedger supports your research or bot infrastructure, you may optionally sponsor cloud & data engineering via dollar-pegged stablecoins (**USDT / USDC**, zero custom token):
-
-- **Non-Custodial EVM Wallet:** `0x4eefc8461EE2cb8861aDe494C4b287222B31ccbB`
-- **Supported Networks:** Polygon · Arbitrum · Base · Optimism · BNB Chain
-
-*(Voluntary software infrastructure support only — no custom consulting, advisory services, equity, or investment signals.)*
-
----
-
 ## Regulatory & IP Notice
 
 PulseLedger provides **strictly informational statistical telemetry** derived from public-domain government and central-bank data (SEC informational publisher safe harbor / CVM Resolution No. 20). Nothing in this repository constitutes investment advice, portfolio management, or buy/sell signals. All execution and risk-sizing rules remain 100% under the user's control.
