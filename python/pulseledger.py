@@ -74,6 +74,14 @@ class PulseLedgerClient:
         """Live US vs. Brazil risk spread & ex-post real interest rate differential."""
         return self._get_json("/api/v1/cross-border")
 
+    def crypto_universe(self) -> Dict[str, Any]:
+        """Auditable Top-25 cryptocurrency basket (ex-stablecoins & ex-wrapped) + diagnostics."""
+        return self._get_json("/api/v1/crypto-universe")
+
+    def cross_asset(self) -> Dict[str, Any]:
+        """Live Real-Economy (US S&P 500) vs. 24/7 Crypto (BTC, ETH, Top-25) liquidity bridge."""
+        return self._get_json("/api/v1/cross-asset")
+
     def history(self, market: str = "US", range_window: str = "1y") -> List[Dict[str, Any]]:
         """Zero-look-ahead daily historical time series (t-1 inputs)."""
         data = self._get_json(

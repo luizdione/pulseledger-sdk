@@ -54,7 +54,7 @@ bool PulseLedger_Fetch(const string market,
 
    string mkt = market;
    StringToUpper(mkt);
-   if(mkt != "BR" && mkt != "UK" && mkt != "EU" && mkt != "CN") mkt = "US";
+   if(mkt != "BR" && mkt != "UK" && mkt != "EU" && mkt != "CN" && mkt != "BTC" && mkt != "ETH" && mkt != "CRYPTO25") mkt = "US";
 
    string url = base_url + "/api/v1/mt5?market=" + mkt;
    string headers = "Accept: text/plain\r\nUser-Agent: PulseLedger-MT5/1.1\r\n";
