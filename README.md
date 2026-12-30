@@ -14,8 +14,8 @@
 ## Why Bots, Quant Desks & AI Agents Use PulseLedger
 
 1. **Zero Commercial Data-Licensing Risk:** No Cboe VIX, no Moody's, no proprietary vendor lock-in. Safe to ingest into MetaTrader 5 Expert Advisors (especially Brazil B3 `WIN`/`WDO` & Forex), Python trading bots, risk dashboards, and AI agent workflows.
-2. **Pre-Market SHA-256 Proof:** Every reading is hashed and chained at `12:00 UTC` before opening bells and mirrored publicly at [luizdione/pulseledger-audit-log](https://github.com/luizdione/pulseledger-audit-log).
-3. **26-Year Blind Out-of-Sample Calibration (`2000–2019` IS / `2020–2026` OOS):**
+2. **Pre-Market & 24/7 UTC SHA-256 Proof:** Real-economy readings are hashed and chained at `12:00 UTC` (Mon–Fri) and Cryptocurrency 24/7 readings (`BTC`, `ETH`, `CRYPTO25`) at `00:15 UTC` (daily), mirrored publicly at [luizdione/pulseledger-audit-log](https://github.com/luizdione/pulseledger-audit-log).
+3. **Blind Out-of-Sample Calibration (Real Economy `2000–2019` IS / `2020–2026` OOS · Crypto 24/7 `2018–2021` IS / `2022–2026` OOS):**
 
 | Market | Benchmark | OOS Spearman (+1d Range) | OOS p-value | Tail Range Monotonicity | Tail CVaR 5% Ratio |
 |---|---|---:|---:|---:|---:|
@@ -24,6 +24,9 @@
 | **EU** | EURO STOXX 50 | **+0.331** | `4.1e-46` | **2.41×** | Monotonic |
 | **CN** | Hang Seng (HK/CN) | **+0.278** (+0.455 @ 21d) | `1.1e-31` | **1.57×** | **1.92×** |
 | **UK** | FTSE 100 | **+0.234** | `3.6e-23` | **2.31×** | **2.88×** |
+| **BTC** | Bitcoin 24/7 | **+0.340** | `1.1e-50` | **2.23×** | **2.09×** |
+| **ETH** | Ethereum 24/7 | **+0.350** | `1.1e-53` | **1.98×** | **1.81×** |
+| **CRYPTO25** | Top-25 Ex-Stables (20% cap) | **+0.265** | `9.3e-31` | **1.75×** | **2.17×** |
 
 ---
 
@@ -36,8 +39,8 @@ from pulseledger import PulseLedgerClient
 
 pl = PulseLedgerClient()  # Free during 90-day Open Audit
 
-# Pre-market 0-100 telemetry + 26Y OOS empirical envelope + 5d velocity
-feed = pl.bot_feed("US")  # Supports: US, BR, UK, EU, CN
+# Pre-market / 24-7 0-100 telemetry + OOS empirical envelope + 5d velocity
+feed = pl.bot_feed("US")  # Supports: US, BR, UK, EU, CN, BTC, ETH, CRYPTO25
 print(feed["risk"]["score"], feed["risk"]["band"])
 print("Inverse-Vol Reference:", feed["empirical_envelope"]["inverse_vol_scale_reference"])
 
@@ -45,8 +48,13 @@ print("Inverse-Vol Reference:", feed["empirical_envelope"]["inverse_vol_scale_re
 spread = pl.cross_border()
 print(spread["spreads"]["joint_regime"], spread["spreads"]["real_rate_diff_br_minus_us_pct"])
 
+# Live Real Economy x Crypto Macro-Liquidity Bridge & Auditable Top-25 Basket (ex-stablecoins)
+bridge = pl.cross_asset()
+universe = pl.crypto_universe()
+print(bridge["joint_regime"], len(universe["included"]), "included /", len(universe["excluded"]), "excluded")
+
 # Independently verify the entire SHA-256 chain locally
-ok, blocks = pl.verify_chain("US")
+ok, blocks = pl.verify_chain("BTC")
 print(f"SHA-256 verified: {ok} ({blocks} blocks)")
 ```
 
@@ -60,7 +68,7 @@ python python/examples/check_all_markets.py
 
 ## 2. MetaTrader 5 (MQL5) — Brazil B3 (`WIN`/`WDO`) & Global FX/Indices
 
-Zero nested JSON parsing. Uses PulseLedger's flat `KEY=VALUE` endpoint (`/api/v1/mt5?market=BR|US|UK|EU|CN`).
+Zero nested JSON parsing. Uses PulseLedger's flat `KEY=VALUE` endpoint (`/api/v1/mt5?market=BR|US|UK|EU|CN|BTC|ETH|CRYPTO25`).
 
 1. Copy [`mt5/PulseLedger.mqh`](mt5/PulseLedger.mqh) to `<MT5 Data Folder>\MQL5\Include\PulseLedger.mqh`.
 2. In MetaTrader 5: **Tools → Options → Expert Advisors → Allow WebRequest for listed URL** → add `https://pulseledger.io`.
@@ -95,9 +103,11 @@ Connect any Model Context Protocol (MCP) client to our live stateless Streamable
 }
 ```
 
-**5 Audited MCP Tools Exposed:**
-- `get_regime_snapshot(market)` — Pre-market 0–100 Risk/Macro + 26Y OOS empirical envelope + velocity (`US|BR|UK|EU|CN`)
+**7 Audited MCP Tools Exposed:**
+- `get_regime_snapshot(market)` — 0–100 Risk/Macro + OOS empirical envelope + velocity (`US|BR|UK|EU|CN|BTC|ETH|CRYPTO25`)
 - `get_cross_border_spread()` — Live Fed vs. BCB real-rate & systemic stress differential
+- `get_macro_crypto_bridge()` — Live Real Economy (`US`) × Crypto (`BTC`, `ETH`, `CRYPTO25`, `ALT23`) macro-liquidity bridge (Fed Net Liquidity, Stablecoin M2, DeFi TVL, Deribit DVOL)
+- `get_crypto_universe()` — Auditable Top-25 ex-stablecoins/ex-wrapped basket snapshot & explicit exclusion log
 - `get_regime_history(market, range)` — Zero-look-ahead daily history (`1m`, `3m`, `6m`, `1y`, `5y`, `all`)
 - `verify_sha256_chain(market)` — Cryptographic SHA-256 chain integrity report
 - `get_monthly_audit_report(month)` — Prospective monthly pre-market vs. post-close audit
@@ -113,7 +123,7 @@ Connect any Model Context Protocol (MCP) client to our live stateless Streamable
 
 ## Resumo em Português (Brasil — B3 / MT5 / Quant)
 
-O **PulseLedger** publica diariamente antes da abertura da B3 e da NYSE (09:00 BRT) um termômetro 0–100 de **Volatilidade / Risco de Cauda** e **Pressão Macroeconômica** para **5 mercados globais (`US`, `BR`, `UK`, `EU`, `CN`)**, calculado **100% com dados públicos de bancos centrais** (Fed, Treasury, EIA, BLS, BCB, IBGE, BoE, ONS, BCE) e selado em cadeia criptográfica **SHA-256**.
+O **PulseLedger** publica diariamente um termômetro 0–100 de **Volatilidade / Risco de Cauda** e **Pressão Macroeconômica / Macro-Liquidez** para **8 mercados globais** — **5 de Economia Real (`US`, `BR`, `UK`, `EU`, `CN`, selados às 12:00 UTC / 09:00 BRT em dias úteis)** e **3 de Criptomoedas 24/7 (`BTC`, `ETH`, `CRYPTO25` ex-stablecoins/wrapped, selados às 00:15 UTC todos os dias)** — calculado **100% com dados públicos e livres de royalties comerciais** e selado em cadeia criptográfica **SHA-256**.
 
 - **Robôs MetaTrader 5 na B3 (`WIN`/`WDO`):** use [`mt5/PulseLedger.mqh`](mt5/PulseLedger.mqh) para consultar o endpoint plano `/api/v1/mt5?market=BR` e obter `RISK_SCORE`, `RISK_BAND`, `INV_VOL_SCALE_REF` e o spread de juro real EUA × Brasil sem precisar parsear JSON nem pagar royalties do VIX.
 - **Painel ao vivo:** [https://pulseledger.io](https://pulseledger.io) · **Edição UK:** [https://pulseledger.uk](https://pulseledger.uk) · **Telegram diário:** [@PulseLedgerIO](https://t.me/PulseLedgerIO)
